@@ -1,0 +1,84 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - http://localhost:5173
+              - http://localhost:3000
+              - http://localhost:8443
+              - http://127.0.0.1:5173
+              - http://127.0.0.1:3000
+              - http://127.0.0.1:8443
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Requested-With
+            exposedHeaders:
+              - X-User-Id
+              - X-User-Email
+              - X-User-Roles
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+        - id: content-service
+          uri: lb://content-service
+          predicates:
+            - Path=/api/content/**
+        - id: access-service
+          uri: lb://access-service
+          predicates:
+            - Path=/api/access/**
+        - id: usage-service
+          uri: lb://usage-service
+          predicates:
+            - Path=/api/usage/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+gateway:
+  jwt:
+    public-routes:
+      - /api/auth/login
+      - /api/auth/register
+      - /api/auth/captcha
+      - /api/auth/refresh
+      - /api/auth/.well-known
+    public-get-routes:
+      - /api/content/items
+      - /api/content/categories
+      - /api/content/authors
+      - /api/access/plans
+  rate-limit:
+    login:
+      max-requests: 5
+      window-seconds: 60
+    register:
+      max-requests: 3
+      window-seconds: 60
+    captcha:
+      max-requests: 10
+      window-seconds: 300

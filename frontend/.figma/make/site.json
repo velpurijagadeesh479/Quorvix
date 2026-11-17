@@ -1,0 +1,15 @@
+{
+  "title": "Quorvix | Digital reading and publishing",
+  "description": "Read and manage digital publications in one account.",
+  "language": "en",
+  "robots": {
+    "index": false
+  },
+  "icons": {
+    "icon": "/favicon.svg"
+  },
+  "accessibility": {
+    "addBypassLinks": true,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,0 +1,35 @@
+export const R = {
+  home: "/Quorvix/home",
+  browse: "/Quorvix/browse",
+  pricing: "/Quorvix/pricing",
+  content: (id) => `/Quorvix/content/${id}`,
+  login: "/Quorvix/login",
+  register: "/Quorvix/register",
+  about: "/Quorvix/about",
+  contact: "/Quorvix/contact",
+  help: "/Quorvix/help",
+  privacy: "/Quorvix/privacy",
+  terms: "/Quorvix/terms",
+  e403: "/Quorvix/403",
+  e404: "/Quorvix/404",
+  e500: "/Quorvix/500",
+
+  user: {
+    dashboard: "/Quorvix/user/dashboard",
+    browse: "/Quorvix/user/browse",
+    content: (id) => `/Quorvix/user/content/${id}`,
+    subscription: "/Quorvix/user/subscription",
+    account: "/Quorvix/user/account",
+    reader: (id) => `/Quorvix/user/reader/${id}`,
+  },
+
+  admin: {
+    login: "/Quorvix/admin/login",
+    dashboard: "/Quorvix/admin/dashboard",
+    users: "/Quorvix/admin/users",
+    content: "/Quorvix/admin/content",
+    subscriptions: "/Quorvix/admin/subscriptions",
+    logs: "/Quorvix/admin/logs",
+    settings: "/Quorvix/admin/settings",
+  },
+}

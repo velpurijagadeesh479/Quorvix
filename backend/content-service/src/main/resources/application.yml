@@ -1,0 +1,40 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: content-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/quorvix_content?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: "Jagadeesh5616@"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  flyway:
+    enabled: false
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+content:
+  storage:
+    base-path: ./content-storage
+    covers-path: ./content-storage/covers
+    files-path: ./content-storage/files
+  signed-url:
+    secret: quorvix-content-signing-secret-change-in-prod
+    expiry-minutes: 5

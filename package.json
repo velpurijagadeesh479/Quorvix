@@ -1,0 +1,12 @@
+{
+  "name": "quorvix-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quorvix Online Publishing & Access Control Microservices Platform",
+  "type": "module",
+  "scripts": {
+    "dev:all": "node run-all.mjs",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
