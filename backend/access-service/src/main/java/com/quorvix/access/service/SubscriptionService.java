@@ -27,18 +27,22 @@ public class SubscriptionService {
 
     @Transactional
     public UserSubscriptionDto subscribe(Long userId, String planSlug) {
-        if (isUserSubscribed(userId)) {
-            throw new AlreadySubscribedException("User already has an active subscription");
-        }
         SubscriptionPlan plan = planRepository.findBySlug(planSlug)
-            .orElseThrow(() -> new PlanNotFoundException("Plan not found"));
+            .orElseThrow(() -> new PlanNotFoundException("Plan not found: " + planSlug));
+
+        // If user already has an active subscription, update or replace it
+        subscriptionRepository.findByUserIdAndStatus(userId, SubscriptionStatus.ACTIVE)
+            .ifPresent(existing -> {
+                existing.setStatus(SubscriptionStatus.CANCELLED);
+                subscriptionRepository.save(existing);
+            });
         
         UserSubscription sub = UserSubscription.builder()
             .userId(userId)
             .plan(plan)
             .status(SubscriptionStatus.ACTIVE)
             .startedAt(LocalDateTime.now())
-            .expiresAt(LocalDateTime.now().plusDays(plan.getDurationDays()))
+            .expiresAt(LocalDateTime.now().plusDays(plan.getDurationDays() != null ? plan.getDurationDays() : 30))
             .autoRenew(false)
             .build();
             

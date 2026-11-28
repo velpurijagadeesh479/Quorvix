@@ -1,5 +1,5 @@
 import { CheckCircle2, Edit2, FileText, Plus, Search, Trash2, Upload, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import AdminShell from "../components/AdminShell"
 import { usePlatform } from "../lib/PlatformContext"
 
@@ -22,11 +22,15 @@ const empty = {
 }
 
 export default function AdminContent() {
-  const { content, createContentItem, updateContentItem, deleteContentItem, log } = usePlatform()
+  const { content, createContentItem, updateContentItem, deleteContentItem, fetchContent, log } = usePlatform()
   const [query, setQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [editing, setEditing] = useState(null)
   const [notice, setNotice] = useState("")
+
+  useEffect(() => {
+    if (fetchContent) fetchContent()
+  }, [])
 
   const results = content.filter((item) => {
     const matchesQuery = `${item.title} ${item.author}`.toLowerCase().includes(query.toLowerCase())

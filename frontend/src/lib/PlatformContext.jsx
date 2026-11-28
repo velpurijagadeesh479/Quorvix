@@ -57,7 +57,7 @@ export function PlatformProvider({ children }) {
       const res = await fetch(`${GATEWAY_BASE}/content/items`)
       if (res.ok) {
         const data = await res.json()
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           // Normalize string id for frontend routes
           const normalized = data.map((item) => ({ ...item, id: String(item.id) }))
           setContentState(normalized)
@@ -99,7 +99,7 @@ export function PlatformProvider({ children }) {
       const res = await fetch(`${GATEWAY_BASE}/usage/activity`)
       if (res.ok) {
         const data = await res.json()
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setActivityState(data)
           write("qvx_activity", data)
           return data
@@ -220,6 +220,7 @@ export function PlatformProvider({ children }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, target, time: entry.time }),
       })
+      await fetchActivity()
     } catch {}
   }
 

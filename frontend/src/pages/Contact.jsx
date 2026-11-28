@@ -3,9 +3,11 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import Footer from "../components/Footer"
 import PageTransition from "../components/PageTransition"
+import { usePlatform } from "../lib/PlatformContext"
 import { R } from "../lib/routes"
 
 export default function Contact() {
+  const { log } = usePlatform()
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -14,14 +16,19 @@ export default function Contact() {
   })
   const [error, setError] = useState("")
   const [sent, setSent] = useState(false)
+  const [loading, setLoading] = useState(false)
+
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
     setError("")
   }
-  function submit(event) {
+
+  async function submit(event) {
     event.preventDefault()
     if (form.message.trim().length < 10)
       return setError("Add more detail to your message.")
+    
+    setLoading(true)
     const current = JSON.parse(localStorage.getItem("qvx_messages") || "[]")
     localStorage.setItem(
       "qvx_messages",
@@ -34,6 +41,10 @@ export default function Contact() {
         ...current,
       ]),
     )
+    if (log) {
+      await log(`Contact message submitted: ${form.topic}`, `${form.name} (${form.email})`)
+    }
+    setLoading(false)
     setSent(true)
   }
   return (

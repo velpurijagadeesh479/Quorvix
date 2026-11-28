@@ -7,7 +7,7 @@ import {
   UserRound,
 } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import PageTransition from "../components/PageTransition"
 import { useAuth } from "../lib/AuthContext"
 import { usePlatform } from "../lib/PlatformContext"
@@ -29,8 +29,8 @@ function loadPreferences() {
 }
 
 export default function AccountSettings() {
-  const { session, users, updateSession } = useAuth()
-  const { content, plans, activity, setActivity } = usePlatform()
+  const { session, users, updateSession, fetchUsers } = useAuth()
+  const { content, plans, activity, setActivity, fetchActivity } = usePlatform()
   const [tab, setTab] = useState("profile")
   const [form, setForm] = useState({
     name: session?.name || "",
@@ -38,6 +38,20 @@ export default function AccountSettings() {
   })
   const [preferences, setPreferences] = useState(loadPreferences)
   const [message, setMessage] = useState(null)
+
+  useEffect(() => {
+    if (fetchUsers) fetchUsers()
+    if (fetchActivity) fetchActivity()
+  }, [])
+
+  useEffect(() => {
+    if (session) {
+      setForm({
+        name: session.name || "",
+        email: session.email || "",
+      })
+    }
+  }, [session])
 
   function showMessage(type, text) {
     setMessage({ type, text })

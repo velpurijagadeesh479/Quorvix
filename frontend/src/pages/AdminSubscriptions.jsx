@@ -1,12 +1,16 @@
 import { Check, CheckCircle2, Edit2, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import AdminShell from "../components/AdminShell"
 import { usePlatform } from "../lib/PlatformContext"
 
 export default function AdminSubscriptions() {
-  const { plans, updatePlanItem, setPlans, log } = usePlatform()
+  const { plans, updatePlanItem, setPlans, fetchPlans, log } = usePlatform()
   const [editing, setEditing] = useState(null)
   const [notice, setNotice] = useState("")
+
+  useEffect(() => {
+    if (fetchPlans) fetchPlans()
+  }, [])
   async function save(plan) {
     if (updatePlanItem) {
       await updatePlanItem(plan)

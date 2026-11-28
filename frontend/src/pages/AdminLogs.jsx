@@ -1,8 +1,13 @@
+import { useEffect } from "react"
 import AdminShell from "../components/AdminShell"
 import { usePlatform } from "../lib/PlatformContext"
 
 export default function AdminLogs() {
-  const { activity } = usePlatform()
+  const { activity, fetchActivity } = usePlatform()
+
+  useEffect(() => {
+    if (fetchActivity) fetchActivity()
+  }, [])
   return (
     <AdminShell title="Activity log">
       <div className="border border-navy-700">

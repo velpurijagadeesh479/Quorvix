@@ -1,6 +1,6 @@
 import { Check, ChevronDown, Minus } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import Footer from "../components/Footer"
 import PageTransition from "../components/PageTransition"
@@ -24,11 +24,15 @@ const questions = [
 ]
 
 export default function Pricing() {
-  const { plans } = usePlatform()
+  const { plans, fetchPlans } = usePlatform()
   const { session } = useAuth()
   const [billing, setBilling] = useState("monthly")
   const [openQuestion, setOpenQuestion] = useState(null)
   const allFeatures = [...new Set(plans.flatMap((plan) => plan.features))]
+
+  useEffect(() => {
+    if (fetchPlans) fetchPlans()
+  }, [])
 
   return (
     <PageTransition>

@@ -1,21 +1,40 @@
 import { Check, CheckCircle2, ChevronDown, X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import PageTransition from "../components/PageTransition"
 import { useAuth } from "../lib/AuthContext"
 import { usePlatform } from "../lib/PlatformContext"
 
 export default function Subscription() {
   const { session, updateSession } = useAuth()
-  const { plans, log } = usePlatform()
+  const { plans, fetchPlans, log } = usePlatform()
   const [billing, setBilling] = useState("monthly")
   const [pending, setPending] = useState(null)
   const [notice, setNotice] = useState("")
   const [detailsOpen, setDetailsOpen] = useState(false)
   const currentPlan = plans.find((plan) => plan.name === session?.plan)
 
-  function confirmPlan() {
+  useEffect(() => {
+    if (fetchPlans) fetchPlans()
+  }, [])
+
+  async function confirmPlan() {
     if (!pending) return
+    const planSlug = pending.slug || pending.name.toLowerCase()
+    
+    // Wire subscription to backend access-service
+    try {
+      if (session?.id) {
+        await fetch("http://localhost:8080/api/access/subscriptions/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: session.id, planSlug }),
+        })
+      }
+    } catch (err) {
+      console.warn("Unable to sync subscription to access-service:", err)
+    }
+
     updateSession({ plan: pending.name })
     log("Changed plan", pending.name)
     setNotice(`Plan changed to ${pending.name}.`)

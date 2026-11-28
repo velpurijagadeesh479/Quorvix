@@ -1,5 +1,5 @@
 import { CheckCircle2, Edit2, Plus, Search, Shield, ShieldOff, Trash2, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import AdminShell from "../components/AdminShell"
 import { useAuth } from "../lib/AuthContext"
 import { usePlatform } from "../lib/PlatformContext"
@@ -15,12 +15,16 @@ const EMPTY_USER = {
 }
 
 export default function AdminUsers() {
-  const { users, createUser, updateUser, deleteUser, session } = useAuth()
+  const { users, createUser, updateUser, deleteUser, fetchUsers, session } = useAuth()
   const { log } = usePlatform()
   const [query, setQuery] = useState("")
   const [notice, setNotice] = useState("")
   const [editingUser, setEditingUser] = useState(null)
   const [isCreating, setIsCreating] = useState(false)
+
+  useEffect(() => {
+    if (fetchUsers) fetchUsers()
+  }, [])
 
   const results = users.filter((user) =>
     `${user.name || ""} ${user.email || ""}`.toLowerCase().includes(query.toLowerCase()),

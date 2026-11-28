@@ -1,19 +1,56 @@
 import { ArrowLeft, BookOpen, FileText, Maximize2, Minimize2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useAuth } from "../lib/AuthContext"
 import { usePlatform } from "../lib/PlatformContext"
 import { R } from "../lib/routes"
+
+const GATEWAY_BASE = "http://localhost:8080/api"
 
 export default function ReaderView() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { session } = useAuth()
   const { content, log } = usePlatform()
   const containerRef = useRef(null)
+  const sessionIdRef = useRef(null)
+  const startTimeRef = useRef(Date.now())
   const item = content.find(
     (entry) => String(entry.id) === String(id) && entry.status === "Published",
   )
 
   const [isFullscreen, setIsFullscreen] = useState(false)
+
+  // Track real reading session in backend usage-service
+  useEffect(() => {
+    startTimeRef.current = Date.now()
+    const startSession = async () => {
+      try {
+        const userId = session?.id || 1
+        const res = await fetch(
+          `${GATEWAY_BASE}/usage/sessions/start?userId=${userId}&contentItemId=${id}&deviceType=Desktop&browser=WebBrowser`,
+          { method: "POST" }
+        )
+        if (res.ok) {
+          const data = await res.json()
+          sessionIdRef.current = data.id
+        }
+      } catch (err) {
+        console.warn("Unable to start reading session tracking:", err)
+      }
+    }
+    startSession()
+
+    return () => {
+      // End reading session when exiting reader
+      if (sessionIdRef.current) {
+        const durationSeconds = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000))
+        fetch(`${GATEWAY_BASE}/usage/sessions/${sessionIdRef.current}/end?durationSeconds=${durationSeconds}`, {
+          method: "PUT",
+        }).catch(() => {})
+      }
+    }
+  }, [id, session?.id])
 
   // Automatically request browser fullscreen on mount
   useEffect(() => {

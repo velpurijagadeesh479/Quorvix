@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Library, ShieldCheck } from "lucide-react"
+import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import Footer from "../components/Footer"
 import PageTransition from "../components/PageTransition"
@@ -6,8 +7,12 @@ import { R } from "../lib/routes"
 import { usePlatform } from "../lib/PlatformContext"
 
 export default function Home() {
-  const { content } = usePlatform()
+  const { content, fetchContent } = usePlatform()
   const published = content.filter((item) => item.status === "Published")
+
+  useEffect(() => {
+    if (fetchContent) fetchContent()
+  }, [])
 
   return (
     <PageTransition>

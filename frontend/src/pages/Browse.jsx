@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react"
 import { motion } from "framer-motion"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import Footer from "../components/Footer"
 import PageTransition from "../components/PageTransition"
@@ -22,12 +22,16 @@ export const OFFICIAL_CATEGORIES = [
 ]
 
 export default function Browse({ portal = false }) {
-  const { content } = usePlatform()
+  const { content, fetchContent } = usePlatform()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get("q") || "")
   const [sort, setSort] = useState("newest")
   const [view, setView] = useState("grid")
   const category = params.get("category") || "all"
+
+  useEffect(() => {
+    if (fetchContent) fetchContent()
+  }, [])
   const published = content.filter((item) => item.status === "Published")
   const categories = OFFICIAL_CATEGORIES
 

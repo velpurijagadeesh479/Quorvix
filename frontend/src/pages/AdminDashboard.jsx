@@ -8,6 +8,7 @@ import {
   Users,
 } from "lucide-react"
 import { motion } from "framer-motion"
+import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import AdminShell from "../components/AdminShell"
 import { useAuth } from "../lib/AuthContext"
@@ -15,8 +16,15 @@ import { usePlatform } from "../lib/PlatformContext"
 import { R } from "../lib/routes"
 
 export default function AdminDashboard() {
-  const { users } = useAuth()
-  const { content, activity, plans } = usePlatform()
+  const { users, fetchUsers } = useAuth()
+  const { content, activity, plans, fetchContent, fetchPlans, fetchActivity } = usePlatform()
+
+  useEffect(() => {
+    if (fetchUsers) fetchUsers()
+    if (fetchContent) fetchContent()
+    if (fetchPlans) fetchPlans()
+    if (fetchActivity) fetchActivity()
+  }, [])
   const published = content.filter((item) => item.status === "Published")
   const drafts = content.filter((item) => item.status === "Draft")
   const activeUsers = users.filter((user) => user.status !== "Suspended")
