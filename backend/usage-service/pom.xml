@@ -11,7 +11,6 @@
     </parent>
 
     <artifactId>usage-service</artifactId>
-    <version>1.0.0</version>
     <packaging>jar</packaging>
     <name>usage-service</name>
     <description>Usage and Analytics Service for Quorvix</description>
