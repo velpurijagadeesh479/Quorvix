@@ -32,52 +32,82 @@ export default function AdminUsers() {
 
   async function handleSave(formData) {
     if (formData.id) {
-      await updateUser(formData.id, formData)
-      log("Updated account profile", formData.email)
-      setNotice(`Updated account for ${formData.email}.`)
+      setNotice(`Updating account for ${formData.email}...`)
+      try {
+        await updateUser(formData.id, formData)
+        setEditingUser(null)
+        setIsCreating(false)
+        await fetchUsers()
+        log("Updated account profile", formData.email)
+        setNotice(`Updated account for ${formData.email}.`)
+      } catch (err) {
+        alert("Failed to update user in database: " + (err.message || err))
+      }
     } else {
-      await createUser({
-        ...formData,
-        isAdmin: formData.role === "Admin",
-      })
-      log("Created user account", formData.email)
-      setNotice(`Created account for ${formData.email}.`)
+      setNotice(`Creating account for ${formData.email}...`)
+      try {
+        await createUser({
+          ...formData,
+          isAdmin: formData.role === "Admin",
+        })
+        setEditingUser(null)
+        setIsCreating(false)
+        await fetchUsers()
+        log("Created user account", formData.email)
+        setNotice(`Created account for ${formData.email}.`)
+      } catch (err) {
+        alert("Failed to create user in database: " + (err.message || err))
+      }
     }
-    setEditingUser(null)
-    setIsCreating(false)
   }
 
   async function handleDelete(user) {
-    if (user.id === session?.id) {
+    if (session && String(user.id) === String(session.id)) {
       alert("You cannot delete your own active administrator profile.")
       return
     }
     if (!window.confirm(`Are you sure you want to delete profile for "${user.name || user.email}"?`)) {
       return
     }
-    await deleteUser(user.id)
-    log("Deleted account", user.email)
-    setNotice(`Deleted account ${user.email}.`)
+    setNotice(`Deleting account ${user.email}...`)
+    try {
+      await deleteUser(user.id)
+      await fetchUsers()
+      log("Deleted account", user.email)
+      setNotice(`Deleted account ${user.email}.`)
+    } catch (err) {
+      alert("Failed to delete user in database: " + (err.message || err))
+    }
   }
 
   async function toggleRole(user) {
     const nextIsAdmin = !user.isAdmin
     const nextRole = nextIsAdmin ? "Admin" : "User"
-    await updateUser(user.id, {
-      isAdmin: nextIsAdmin,
-      role: nextRole,
-    })
-    log("Changed account role", user.email)
-    setNotice(`Role updated for ${user.email}.`)
+    try {
+      await updateUser(user.id, {
+        isAdmin: nextIsAdmin,
+        role: nextRole,
+      })
+      await fetchUsers()
+      log("Changed account role", user.email)
+      setNotice(`Role updated for ${user.email}.`)
+    } catch (err) {
+      alert("Failed to change user role: " + (err.message || err))
+    }
   }
 
   async function toggleStatus(user) {
     const nextStatus = user.status === "Suspended" ? "Active" : "Suspended"
-    await updateUser(user.id, {
-      status: nextStatus,
-    })
-    log("Changed account status", user.email)
-    setNotice(`Status updated to ${nextStatus} for ${user.email}.`)
+    try {
+      await updateUser(user.id, {
+        status: nextStatus,
+      })
+      await fetchUsers()
+      log("Changed account status", user.email)
+      setNotice(`Status updated to ${nextStatus} for ${user.email}.`)
+    } catch (err) {
+      alert("Failed to change user status: " + (err.message || err))
+    }
   }
 
   return (

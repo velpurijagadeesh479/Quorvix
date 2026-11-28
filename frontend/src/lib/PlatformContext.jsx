@@ -126,6 +126,10 @@ export function PlatformProvider({ children }) {
   }
 
   async function createContentItem(item) {
+    const tempId = String(Date.now())
+    const optimistic = { ...item, id: tempId, createdAt: new Date().toISOString() }
+    setContentState((prev) => [optimistic, ...prev])
+
     try {
       const res = await fetch(`${GATEWAY_BASE}/content/items`, {
         method: "POST",
@@ -133,46 +137,41 @@ export function PlatformProvider({ children }) {
         body: JSON.stringify(item),
       })
       if (res.ok) {
-        await fetchContent()
-        return
+        const created = await res.json()
+        setContentState((prev) => prev.map((e) => (e.id === tempId ? created : e)))
+        return created
       }
     } catch (err) {
       console.error("Create publication API error:", err)
     }
-    const local = { ...item, id: String(Date.now()), createdAt: new Date().toISOString() }
-    setContent((prev) => [...prev, local])
   }
 
   async function updateContentItem(id, item) {
+    setContentState((prev) =>
+      prev.map((e) => (String(e.id) === String(id) ? { ...e, ...item } : e)),
+    )
+
     try {
-      const res = await fetch(`${GATEWAY_BASE}/content/items/${id}`, {
+      await fetch(`${GATEWAY_BASE}/content/items/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item),
       })
-      if (res.ok) {
-        await fetchContent()
-        return
-      }
     } catch (err) {
       console.error("Update publication API error:", err)
     }
-    setContent((prev) => prev.map((e) => (String(e.id) === String(id) ? { ...e, ...item } : e)))
   }
 
   async function deleteContentItem(id) {
+    setContentState((prev) => prev.filter((e) => String(e.id) !== String(id)))
+
     try {
-      const res = await fetch(`${GATEWAY_BASE}/content/items/${id}`, {
+      await fetch(`${GATEWAY_BASE}/content/items/${id}`, {
         method: "DELETE",
       })
-      if (res.ok) {
-        await fetchContent()
-        return
-      }
     } catch (err) {
       console.error("Delete publication API error:", err)
     }
-    setContent((prev) => prev.filter((e) => String(e.id) !== String(id)))
   }
 
   function setPlans(next) {

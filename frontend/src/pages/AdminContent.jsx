@@ -39,6 +39,8 @@ export default function AdminContent() {
   })
 
   async function save(record) {
+    setEditing(null)
+    setNotice("Saving publication...")
     if (record.id) {
       if (updateContentItem) await updateContentItem(record.id, record)
       log("Updated publication", record.title)
@@ -46,12 +48,12 @@ export default function AdminContent() {
       if (createContentItem) await createContentItem(record)
       log("Created publication", record.title)
     }
-    setEditing(null)
     setNotice("Publication saved successfully.")
   }
 
   async function remove(item) {
     if (!window.confirm(`Delete "${item.title}"?`)) return
+    setNotice(`Deleting "${item.title}"...`)
     if (deleteContentItem) await deleteContentItem(item.id)
     log("Deleted publication", item.title)
     setNotice("Publication deleted.")

@@ -34,3 +34,4 @@ logs/
 
 # Content storage
 content-storage/
+/.metadata/

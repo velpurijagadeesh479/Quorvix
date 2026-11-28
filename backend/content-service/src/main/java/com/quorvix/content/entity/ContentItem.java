@@ -36,11 +36,11 @@ public class ContentItem {
     private String summary;
 
     @Lob
-    @Column(columnDefinition = "LONGTEXT")
+    @Column(columnDefinition = "TEXT")
     private String body;
 
     @Lob
-    @Column(name = "pdf_data", columnDefinition = "LONGTEXT")
+    @Column(name = "pdf_data", columnDefinition = "TEXT")
     private String pdfData;
 
     @Column(name = "pdf_name", length = 500)

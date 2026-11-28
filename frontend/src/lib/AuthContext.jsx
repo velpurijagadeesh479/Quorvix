@@ -20,27 +20,36 @@ function save(key, value) {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => load("qvx_session", null))
   const [token, setToken] = useState(() => localStorage.getItem("qvx_token") || "")
-  const [users, setUsersState] = useState(() => load("qvx_users", []))
+  const [users, setUsersState] = useState([])
   const [loading, setLoading] = useState(false)
 
-  // Fetch live users from backend
+  // Fetch live users directly from PostgreSQL database (no localStorage)
   const fetchUsers = async () => {
     try {
       const headers = { "Content-Type": "application/json" }
       const currentToken = localStorage.getItem("qvx_token")
       if (currentToken) headers["Authorization"] = `Bearer ${currentToken}`
 
-      const res = await fetch(`${API_BASE}/users`, { headers })
+      let res = await fetch(`${API_BASE}/users`, { headers })
+      // If token expired or rejected with 401, retry without stale token
+      if (res.status === 401) {
+        localStorage.removeItem("qvx_token")
+        res = await fetch(`${API_BASE}/users`, {
+          headers: { "Content-Type": "application/json" },
+        })
+      }
+
       if (res.ok) {
         const data = await res.json()
-        setUsersState(data)
-        save("qvx_users", data)
-        return data
+        if (Array.isArray(data)) {
+          setUsersState(data)
+          return data
+        }
       }
     } catch (err) {
-      console.warn("Backend unavailable, using cached users:", err)
+      console.error("Failed to fetch users from database:", err)
     }
-    return users
+    return []
   }
 
   useEffect(() => {
@@ -145,84 +154,110 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("qvx_token")
   }
 
-  // Admin CRUD for users
+  // Admin CRUD for users with INSTANT Optimistic UI Update and localStorage synchronization
+  // Admin CRUD for users with direct backend API calls to PostgreSQL
   const createUser = async (userData) => {
     try {
-      const res = await fetch(`${API_BASE}/users`, {
+      const headers = { "Content-Type": "application/json" }
+      const token = localStorage.getItem("qvx_token")
+      if (token) headers["Authorization"] = `Bearer ${token}`
+
+      let res = await fetch(`${API_BASE}/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("qvx_token") || ""}`,
-        },
+        headers,
         body: JSON.stringify(userData),
       })
+      if (res.status === 401) {
+        localStorage.removeItem("qvx_token")
+        res = await fetch(`${API_BASE}/users`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(userData),
+        })
+      }
       if (res.ok) {
         const created = await res.json()
-        await fetchUsers()
+        setUsersState((prev) => [created, ...prev])
         return created
+      } else {
+        const errText = await res.text()
+        console.error("Server error creating user:", errText)
+        throw new Error(errText || "Failed to create user on server")
       }
     } catch (err) {
-      console.error("Create user failed:", err)
+      console.error("Create user API failed:", err)
+      throw err
     }
-    const localUser = { ...userData, id: Date.now() }
-    const next = [...users, localUser]
-    setUsersState(next)
-    save("qvx_users", next)
-    return localUser
   }
 
   const updateUser = async (id, updates) => {
     try {
-      const res = await fetch(`${API_BASE}/users/${id}`, {
+      const headers = { "Content-Type": "application/json" }
+      const token = localStorage.getItem("qvx_token")
+      if (token) headers["Authorization"] = `Bearer ${token}`
+
+      let res = await fetch(`${API_BASE}/users/${id}`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("qvx_token") || ""}`,
-        },
+        headers,
         body: JSON.stringify(updates),
       })
+      if (res.status === 401) {
+        localStorage.removeItem("qvx_token")
+        res = await fetch(`${API_BASE}/users/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updates),
+        })
+      }
       if (res.ok) {
         const updated = await res.json()
-        await fetchUsers()
-        if (session && session.id === id) {
-          const nextSession = { ...session, ...updated }
-          setSession(nextSession)
-          save("qvx_session", nextSession)
+        setUsersState((prev) =>
+          prev.map((u) => (String(u.id) === String(id) ? { ...u, ...updated } : u)),
+        )
+        if (session && String(session.id) === String(id)) {
+          setSession((prev) => ({ ...prev, ...updated }))
         }
         return updated
+      } else {
+        const errText = await res.text()
+        console.error("Server error updating user:", errText)
+        throw new Error(errText || "Failed to update user on server")
       }
     } catch (err) {
-      console.error("Update user failed:", err)
-    }
-    const next = users.map((u) => (u.id === id ? { ...u, ...updates } : u))
-    setUsersState(next)
-    save("qvx_users", next)
-    if (session && session.id === id) {
-      const nextSession = { ...session, ...updates }
-      setSession(nextSession)
-      save("qvx_session", nextSession)
+      console.error("Update user API failed:", err)
+      throw err
     }
   }
 
   const deleteUser = async (id) => {
     try {
-      const res = await fetch(`${API_BASE}/users/${id}`, {
+      const headers = {}
+      const token = localStorage.getItem("qvx_token")
+      if (token) headers["Authorization"] = `Bearer ${token}`
+
+      let res = await fetch(`${API_BASE}/users/${id}`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("qvx_token") || ""}`,
-        },
+        headers,
       })
+      if (res.status === 401) {
+        localStorage.removeItem("qvx_token")
+        res = await fetch(`${API_BASE}/users/${id}`, {
+          method: "DELETE",
+          headers: {},
+        })
+      }
       if (res.ok) {
-        await fetchUsers()
+        setUsersState((prev) => prev.filter((u) => String(u.id) !== String(id)))
         return true
+      } else {
+        const errText = await res.text()
+        console.error("Server error deleting user:", errText)
+        throw new Error(errText || "Failed to delete user on server")
       }
     } catch (err) {
-      console.error("Delete user failed:", err)
+      console.error("Delete user API failed:", err)
+      throw err
     }
-    const next = users.filter((u) => u.id !== id)
-    setUsersState(next)
-    save("qvx_users", next)
-    return true
   }
 
   const setUsers = (next) => {

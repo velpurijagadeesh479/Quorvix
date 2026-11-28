@@ -59,13 +59,15 @@ public class JwksClient {
     private Mono<PublicKey> fetchPublicKey() {
         return Mono.defer(() -> {
             List<ServiceInstance> instances = discoveryClient.getInstances("auth-service");
-            if (instances.isEmpty()) {
-                return Mono.error(new IllegalStateException("auth-service not found in Eureka"));
+            String targetUri = "http://localhost:8081/api/auth/.well-known/jwks.json";
+            if (!instances.isEmpty()) {
+                ServiceInstance instance = instances.get(0);
+                targetUri = instance.getUri().toString() + "/api/auth/.well-known/jwks.json";
             }
             
             return webClientBuilder.build()
                     .get()
-                    .uri("http://auth-service/api/auth/.well-known/jwks.json")
+                    .uri(targetUri)
                     .retrieve()
                     .bodyToMono(String.class)
                     .map(this::parseJwks)

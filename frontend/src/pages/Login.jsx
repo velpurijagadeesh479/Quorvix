@@ -141,7 +141,7 @@ export default function Login({ portal = "reader" }) {
                 ) : (
                   <CircleUserRound size={20} className="text-[#56776c]" />
                 )}
-                <h2 className="font-serif text-3xl">Sign in with JWT Auth</h2>
+                <h2 className="font-serif text-3xl">Sign in</h2>
               </div>
               <p className="mt-3 text-sm leading-6 text-[#71817b]">
                 Enter your email address and password to sign in.

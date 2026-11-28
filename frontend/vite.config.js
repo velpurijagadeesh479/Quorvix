@@ -2,7 +2,10 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import path from "node:path"
-import siteConfiguration from "./.figma/make/site.json"
+import { fileURLToPath } from "node:url"
+import siteConfiguration from "./.figma/make/site.json" with { type: "json" }
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.

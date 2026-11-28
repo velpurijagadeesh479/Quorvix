@@ -12,16 +12,16 @@ export default function AdminSubscriptions() {
     if (fetchPlans) fetchPlans()
   }, [])
   async function save(plan) {
+    setEditing(null)
+    setNotice("Saving plan...")
+    setPlans((current) =>
+      current.map((item) => (item.id === plan.id ? plan : item)),
+    )
     if (updatePlanItem) {
       await updatePlanItem(plan)
-    } else {
-      setPlans((current) =>
-        current.map((item) => (item.id === plan.id ? plan : item)),
-      )
     }
     log("Updated plan", plan.name)
-    setEditing(null)
-    setNotice("Plan saved.")
+    setNotice("Plan saved successfully.")
   }
   return (
     <AdminShell title="Subscriptions">
